@@ -1,6 +1,32 @@
 {
   "sermons": [
     {
+      "scheduledStartTime": "2026-12-06T18:30:00.000Z",
+      "id": "sermon-eb1112b946a7e79b65d9",
+      "airtableRecordId": "recuOFokmTY9J5scg",
+      "title": "Isaiah 40:1–11: Part 3: The Enduring Word",
+      "book": "Isaiah",
+      "date": "2026-12-06",
+      "servicePeriod": "AM",
+      "description": "Isaiah 40 contrasts the frailty of humanity with the permanence of God’s Word. Human life is as fleeting as grass, and even our devotion and faithfulness fade like a flower. Because people inevitably falter, believers must not anchor their faith in themselves, admired leaders, or any other person. We should recognize the brevity of life, resist confidence in human strength, and refuse to let another person’s failure overturn our trust in God.\n\nGod’s Word, however, stands forever because it comes from the eternal God, whose wisdom cannot err, whose power can fulfill all He has spoken, and whose truth cannot lie. This enduring Word provides the firm foundation for confidence in the gospel: the forgiveness of sins, the resurrection of the dead, Christ’s return, and every promise of salvation are certain because God has declared them. Our hope and assurance must therefore rest wholly upon His unchanging Word.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=i2a5BzIPYV8",
+      "youtubeId": "i2a5BzIPYV8"
+    },
+    {
+      "scheduledStartTime": "2026-12-07T01:00:00.000Z",
+      "id": "sermon-228618f2668a328a4b5a",
+      "airtableRecordId": "rectcKsxIXF1t9Okn",
+      "title": "2 Samuel 11:6–27: Hiding Sin",
+      "book": "2 Samuel",
+      "date": "2026-12-06",
+      "servicePeriod": "PM",
+      "description": "David’s attempt to conceal his adultery with Bathsheba draws him into deeper sin. When Uriah’s integrity frustrates David’s schemes, David arranges the death of this faithful man and then takes his wife. The passage exposes how unrepentant sin progresses: shame and fear of discovery can consume a person’s thinking, twist the conscience, and lead to deeds once thought unimaginable.\n\nAlthough David appears to have hidden his actions from others, nothing is hidden from the Lord. Every sin is committed before God, who sees all things and will bring even human secrets into judgment. The answer is not further concealment but immediate repentance: come into the light, confess your sins, and turn to Christ. In him there is forgiveness and cleansing for all who come to God rather than remaining in darkness.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZGlpBOTEXiE",
+      "youtubeId": "ZGlpBOTEXiE"
+    },
+    {
       "scheduledStartTime": "2026-11-29T18:30:00.000Z",
       "id": "sermon-3fa19ce518491eb9ccd0",
       "airtableRecordId": "recRF23JxuGXueHcf",
