@@ -1,6 +1,58 @@
 {
   "sermons": [
     {
+      "scheduledStartTime": "2026-12-20T18:30:00.000Z",
+      "id": "sermon-dd6dcd72f5aeeb596caa",
+      "airtableRecordId": "recoRW6CUhaMfgZ1n",
+      "title": "John 1:14-18: Christ—Our True Temple",
+      "book": "John",
+      "date": "2026-12-20",
+      "servicePeriod": "AM",
+      "description": "Solomon’s temple could never contain God, and his kingdom, peace, and reign provided only a partial fulfillment of the Davidic covenant. The prophets therefore looked for a greater Son of David who would establish an everlasting kingdom and build a greater house for God. John declares that this promise is fulfilled when the eternal Word becomes flesh and “dwells”—or tabernacles—among us. Jesus Christ is himself the true temple, for in his human body all the fullness of deity dwells.\n\nThe incarnation answers Scripture’s great question of how sinful, exiled humanity can again dwell with God. Fellowship lost through the fall is restored not through a structure made by human hands, but through the Son of God becoming man. Christ alone brings us into God’s presence and fulfills our deepest purpose: to glorify and enjoy God. The gospel therefore calls those separated from God by sin to turn and live, finding restored fellowship with God in Christ, our true temple.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=0YEFk9fRIZ4",
+      "youtubeId": "0YEFk9fRIZ4"
+    },
+    {
+      "scheduledStartTime": "2026-12-21T01:00:00.000Z",
+      "id": "sermon-1360405317568514164e",
+      "airtableRecordId": "rectPK4M1ANLs8ysS",
+      "title": "Colossians 2:8–15: The Church—True Temple in Christ",
+      "book": "Colossians",
+      "date": "2026-12-20",
+      "servicePeriod": "PM",
+      "description": "How can God’s people enjoy fellowship with him when Christ, the true temple, has ascended to heaven? Colossians 2 teaches that the fullness of God dwells bodily in Christ and that believers are filled in him. Through union with Christ, his people become living stones in the spiritual house he builds: the church, his body and bride, in whom God dwells by his Spirit. In this way, the promised Son of David builds God’s house and restores fellowship between God and his people.\n\nThis truth gives special significance to the church’s gathering for worship and to the work of building up one another through spiritual gifts. It also shapes the Christian life personally: the Spirit’s presence calls believers to holiness and assures them of Christ’s nearness in suffering.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=PN2u5r6LRyE",
+      "youtubeId": "PN2u5r6LRyE"
+    },
+    {
+      "scheduledStartTime": "2026-12-13T18:30:00.000Z",
+      "id": "sermon-31ed5b84aa87d1a516c3",
+      "airtableRecordId": "recXFT7EsLx4A1oYT",
+      "title": "Isaiah 40:1–11: Part 4: The Mighty Shepherd",
+      "book": "Isaiah",
+      "date": "2026-12-13",
+      "servicePeriod": "AM",
+      "description": "Isaiah’s proclamation of good news announces that God comes to save his people as their mighty and tender Shepherd. The promised “Arm of the Lord” is more than a picture of divine strength: Isaiah presents him personally as the Servant, Jesus Christ, who rules with absolute power and accomplishes redemption. Because he is mighty, those who trust in him may wait, hope, and persevere with confidence that his promise will not fail.\n\nYet this powerful King shepherds his helpless, wandering sheep with gentleness and mercy. Christ protects the weak, gathers his people in his arms, guides them through every trouble, and lays down his life to bear their iniquity. This gospel, made known especially through the preaching of God’s enduring Word, comforts believers with a Savior who has paid for their sins and will bring them safely to himself. Those who hear are called to receive this good news, trust the Shepherd, and find rest for their souls.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=upNOhvS3xxM",
+      "youtubeId": "upNOhvS3xxM"
+    },
+    {
+      "scheduledStartTime": "2026-12-14T01:00:00.000Z",
+      "id": "sermon-db967bb4aa00d1d71679",
+      "airtableRecordId": "rec3GXMXXlAdHMdrc",
+      "title": "2 Samuel 12:1–14: You Are the Man!",
+      "book": "2 Samuel",
+      "date": "2026-12-13",
+      "servicePeriod": "PM",
+      "description": "Nathan’s parable exposes the sin David believed he had successfully concealed. Though richly blessed by God, David took Uriah’s wife and arranged Uriah’s death. The sentence David pronounces against the parable’s rich man therefore turns upon himself: “You are the man.” Nothing is hidden from God, and the consequences announced through Nathan correspond severely to David’s offenses. The passage does not commend polygamy; it contrasts the abundance entrusted to David with his sinful seizure of what belonged to another man.\n\nDavid confesses, and God immediately puts away his sin, demonstrating the abundance of divine mercy toward those who turn to him. Yet forgiveness does not remove every earthly consequence. God may discipline forgiven believers as a loving Father who trains his children in holiness, not as a judge condemning them. The passage therefore warns Christians to take sin seriously, abandon every attempt to conceal it, and repent before its painful consequences unfold.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=kXrPW52G_Po",
+      "youtubeId": "kXrPW52G_Po"
+    },
+    {
       "scheduledStartTime": "2026-12-06T18:30:00.000Z",
       "id": "sermon-eb1112b946a7e79b65d9",
       "airtableRecordId": "recuOFokmTY9J5scg",
