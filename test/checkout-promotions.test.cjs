@@ -1,0 +1,91 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { handler } = require("../netlify/functions/create-checkout-session");
+
+const chayah = { productId: "sailing-to-chayah", format: "Hardcover", quantity: 1 };
+const otherBook = { productId: "his-kingdom", format: "Paperback", quantity: 1 };
+
+test("checkout discounts apply to original eligible prices", async (t) => {
+  const key = process.env.STRIPE_SECRET_KEY;
+  process.env.STRIPE_SECRET_KEY = "test_key";
+  t.after(() => {
+    if (key === undefined) delete process.env.STRIPE_SECRET_KEY;
+    else process.env.STRIPE_SECRET_KEY = key;
+  });
+
+  let form;
+  let checkoutRequests = 0;
+  let promotionRestricted = false;
+  t.mock.method(global, "fetch", async (url, options) => {
+    const request = new URL(url);
+    if (request.pathname === "/v1/promotion_codes") {
+      assert.equal(request.searchParams.get("code"), "WELCOME-TEST");
+      return Response.json({ data: [{
+        id: "promo_test",
+        promotion: { coupon: "coupon_test" },
+        restrictions: { first_time_transaction: true },
+      }] });
+    }
+    if (request.pathname === "/v1/coupons/coupon_test") {
+      assert.equal(request.searchParams.get("expand[]"), "applies_to");
+      return Response.json({
+        valid: true,
+        percent_off: 15,
+        applies_to: promotionRestricted ? { products: ["prod_other"] } : null,
+      });
+    }
+    assert.equal(request.pathname, "/v1/checkout/sessions");
+    checkoutRequests += 1;
+    form = new URLSearchParams(options.body);
+    let subtotal = 0;
+    for (let index = 0; form.has(`line_items[${index}][quantity]`); index += 1) {
+      const key = `line_items[${index}]`;
+      const price = form.get(`${key}[price_data][unit_amount_decimal]`) ??
+        form.get(`${key}[price_data][unit_amount]`);
+      subtotal += Math.round(Number(price) * Number(form.get(`${key}[quantity]`)));
+    }
+    const promo = form.get("discounts[0][promotion_code]");
+    if (promo) assert.equal(promo, "promo_test");
+    return Response.json({
+      id: "cs_test",
+      url: "https://checkout.stripe.com/test",
+      amount_subtotal: subtotal,
+      total_details: { amount_discount: promo ? Math.round(subtotal * 0.15) : 0 },
+    });
+  });
+
+  const submit = (items, codes = {}) => handler({
+    httpMethod: "POST",
+    body: JSON.stringify({ items, ...codes }),
+  });
+  const christmas = { christmasCode: " chayahchristmas25 " };
+  const both = { ...christmas, welcomeCode: "WELCOME-TEST" };
+
+  const noCode = await submit([chayah]);
+  assert.equal(noCode.statusCode, 200, noCode.body);
+  assert.equal(form.get("allow_promotion_codes"), "true");
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "2299");
+  assert.equal((await submit([chayah, otherBook], christmas)).statusCode, 200);
+  assert.equal(Number(form.get("line_items[0][price_data][unit_amount_decimal]")), 1724);
+  assert.equal(form.get("line_items[1][price_data][unit_amount]"), "3200");
+  assert.equal(form.has("allow_promotion_codes"), false);
+
+  assert.equal((await submit([chayah], both)).statusCode, 200);
+  const adjusted = Number(form.get("line_items[0][price_data][unit_amount_decimal]"));
+  assert.equal(adjusted - Math.round(adjusted * 0.15), 1379);
+  assert.equal(form.has("allow_promotion_codes"), false);
+
+  const twoHardcovers = { ...chayah, quantity: 2 };
+  const ebook = { ...chayah, format: "EBook", quantity: 3 };
+  assert.equal((await submit([twoHardcovers, ebook, otherBook], both)).statusCode, 200);
+  const gross = Math.round(2 * Number(form.get("line_items[0][price_data][unit_amount_decimal]"))) +
+    Math.round(3 * Number(form.get("line_items[1][price_data][unit_amount_decimal]"))) + 3200;
+  assert.equal(gross - Math.round(gross * 0.15), 6377);
+  assert.equal(form.get("metadata[ebook_delivery_quantity]"), "1");
+
+  promotionRestricted = true;
+  assert.equal((await submit([chayah], both)).statusCode, 400);
+  assert.equal((await submit([otherBook], christmas)).statusCode, 400);
+  assert.equal((await submit([chayah], { christmasCode: "wrong" })).statusCode, 400);
+  assert.equal(checkoutRequests, 4);
+});

@@ -17,6 +17,7 @@ const cartItemsRoot = document.querySelector("[data-cart-items]");
 const cartSubtotalNode = document.querySelector("[data-cart-subtotal]");
 const cartShippingNode = document.querySelector("[data-cart-shipping]");
 const cartFeedback = document.querySelector("[data-cart-feedback]");
+const checkoutForm = document.querySelector("[data-checkout-form]");
 const checkoutButton = document.querySelector("[data-checkout-button]");
 const shippingStatusNode = document.querySelector("[data-shipping-status]");
 const ebookAccessNode = document.querySelector("[data-ebook-access]");
@@ -319,7 +320,8 @@ function renderCart() {
   });
 }
 
-async function beginCheckout() {
+async function beginCheckout(event) {
+  event.preventDefault();
   const cart = readCart();
   writeCart(cart);
   if (!cart.length) {
@@ -327,13 +329,19 @@ async function beginCheckout() {
     return;
   }
 
+  const codes = new FormData(checkoutForm);
+  checkoutButton.disabled = true;
   if (cartFeedback) cartFeedback.textContent = "Redirecting to secure checkout...";
 
   try {
     const response = await fetch("/api/create-checkout-session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: cart }),
+      body: JSON.stringify({
+        items: cart,
+        christmasCode: codes.get("christmasCode"),
+        welcomeCode: codes.get("welcomeCode"),
+      }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -341,6 +349,7 @@ async function beginCheckout() {
     }
     window.location.href = data.url;
   } catch (error) {
+    checkoutButton.disabled = false;
     if (cartFeedback) cartFeedback.textContent = error.message;
   }
 }
@@ -825,7 +834,7 @@ socialProofTabs.forEach((tab) => {
 
 addToCartButton?.addEventListener("click", addCurrentProductToCart);
 createEmailOfferPopup();
-checkoutButton?.addEventListener("click", beginCheckout);
+checkoutForm?.addEventListener("submit", beginCheckout);
 contactForm?.addEventListener("submit", submitContactForm);
 videoDialogClose?.addEventListener("click", closeVideo);
 videoDialog?.addEventListener("click", (event) => {

@@ -1,5 +1,9 @@
 const crypto = require("crypto");
 const { URLSearchParams } = require("url");
+const CHRISTMAS_CODE = "CHAYAHCHRISTMAS25";
+const CHRISTMAS_PERCENT = 25;
+const WELCOME_PERCENT = 15;
+const CHAYAH_PRODUCT = "sailing-to-chayah";
 
 const BOOKS = {
   "sailing-to-chayah": {
@@ -89,18 +93,20 @@ function validateItems(items) {
   }
 
   return items.map((item) => {
-    const book = BOOKS[item.productId];
+    const book = Object.hasOwn(BOOKS, item?.productId) && BOOKS[item.productId];
     if (!book) {
       throw new Error("Invalid product.");
     }
 
-    const format = book.formats[item.format];
+    const format = Object.hasOwn(book.formats, item.format) && book.formats[item.format];
     if (!format) {
       throw new Error("Invalid format.");
     }
 
     const quantity = Math.max(1, Math.min(99, Number(item.quantity || 1)));
+    if (!Number.isInteger(quantity)) throw new Error("Invalid quantity.");
     return {
+      productId: item.productId,
       quantity,
       requiresShipping: format.requiresShipping,
       name: `${book.name} (${item.format})`,
@@ -128,7 +134,57 @@ function buildFulfillmentSummary(items) {
   };
 }
 
-function buildStripeForm(items, config) {
+async function getWelcomePromotion(code, config) {
+  const query = new URLSearchParams({ code, active: "true" });
+  const { data } = await stripeRequest(`/v1/promotion_codes?${query}`, config);
+  const promotion = data.find((entry) =>
+    !entry.customer && !entry.customer_account && entry.restrictions?.first_time_transaction
+  );
+  const coupon = promotion?.promotion?.coupon || promotion?.coupon;
+  const couponId = typeof coupon === "string" ? coupon : coupon?.id;
+  if (couponId) {
+    const details = await stripeRequest(
+      `/v1/coupons/${encodeURIComponent(couponId)}?expand%5B%5D=applies_to`,
+      config
+    );
+    if (details.valid && details.percent_off === WELCOME_PERCENT && !details.applies_to?.products?.length) {
+      return promotion.id;
+    }
+  }
+  throw new Error("Enter a valid 15% newsletter welcome code.");
+}
+
+function christmasPricing(items, hasWelcomeCode) {
+  const originalTotal = items.reduce((sum, item) => sum + item.unitAmount * item.quantity, 0);
+  const eligibleTotal = items.reduce((sum, item) =>
+    item.productId === CHAYAH_PRODUCT ? sum + item.unitAmount * item.quantity : sum, 0
+  );
+  if (!eligibleTotal) throw new Error("The Christmas code applies to Sailing to Chayah.");
+
+  const christmasDiscount = Math.round(eligibleTotal * CHRISTMAS_PERCENT / 100);
+  const welcomePercent = hasWelcomeCode ? WELCOME_PERCENT : 0;
+  const welcomeDiscount = Math.round(originalTotal * welcomePercent / 100);
+  const expectedTotal = originalTotal - christmasDiscount - welcomeDiscount;
+  // Stripe applies the welcome coupon to the prices sent to Checkout. Solve
+  // for the subtotal that lets Stripe apply it and still reach the amount
+  // calculated with both percentages based on the original prices.
+  const stripeSubtotal = Math.round(expectedTotal * 100 / (100 - welcomePercent));
+  const adjustment = originalTotal - stripeSubtotal;
+  let eligibleSoFar = 0;
+  let adjustmentSoFar = 0;
+  const prices = items.map((item) => {
+    if (item.productId !== CHAYAH_PRODUCT) return String(item.unitAmount);
+    eligibleSoFar += item.unitAmount * item.quantity;
+    const nextAdjustment = Math.round(adjustment * eligibleSoFar / eligibleTotal);
+    const lineTotal = item.unitAmount * item.quantity - (nextAdjustment - adjustmentSoFar);
+    adjustmentSoFar = nextAdjustment;
+    // Stripe rounds fractional cents after multiplying by the quantity.
+    return (lineTotal / item.quantity).toFixed(12);
+  });
+  return { prices, expectedTotal };
+}
+
+function buildStripeForm(items, config, pricing, welcomePromotion) {
   const params = new URLSearchParams();
   params.set("mode", "payment");
   params.set("success_url", `${config.domain}/success.html?session_id={CHECKOUT_SESSION_ID}`);
@@ -136,10 +192,17 @@ function buildStripeForm(items, config) {
   // Required for Stripe's first-time-customer promotion-code restriction to work
   // with one-time Checkout payments.
   params.set("customer_creation", "always");
-  // Promotion-code eligibility (including first-time-order limits) is configured in Stripe.
-  // This exposes Stripe Checkout's secure code-entry field without placing a discount code
-  // or its rules in the public site source.
-  params.set("allow_promotion_codes", "true");
+  if (welcomePromotion) {
+    params.set("discounts[0][promotion_code]", welcomePromotion);
+  } else if (!pricing && config.allowPromotionCodes !== false) {
+    params.set("allow_promotion_codes", "true");
+  }
+  if (pricing) {
+    params.set("metadata[christmas_code]", CHRISTMAS_CODE);
+    params.set("custom_text[submit][message]", welcomePromotion
+      ? "Christmas and newsletter discounts are based on the original prices. Sailing to Chayah is 40% off before tax."
+      : "The Christmas discount is included in the displayed prices for Sailing to Chayah.");
+  }
 
   const fulfillment = buildFulfillmentSummary(items);
   params.set("metadata[ebook_delivery_quantity]", String(fulfillment.ebookDeliveryQuantity));
@@ -176,7 +239,11 @@ function buildStripeForm(items, config) {
   items.forEach((item, index) => {
     params.set(`line_items[${index}][quantity]`, String(item.quantity));
     params.set(`line_items[${index}][price_data][currency]`, "usd");
-    params.set(`line_items[${index}][price_data][unit_amount]`, String(item.unitAmount));
+    if (pricing && item.productId === CHAYAH_PRODUCT) {
+      params.set(`line_items[${index}][price_data][unit_amount_decimal]`, pricing.prices[index]);
+    } else {
+      params.set(`line_items[${index}][price_data][unit_amount]`, String(item.unitAmount));
+    }
     if (config.enableStripeTax) {
       params.set(`line_items[${index}][price_data][tax_behavior]`, "exclusive");
       params.set(`line_items[${index}][price_data][product_data][tax_code]`, item.taxCode);
@@ -187,27 +254,27 @@ function buildStripeForm(items, config) {
   return params;
 }
 
-async function createCheckoutSession(items, config) {
-  if (!config.stripeSecretKey) {
-    throw new Error("Missing STRIPE_SECRET_KEY on the server.");
+async function createCheckoutSession(items, config, codes = {}) {
+  const christmasCode = String(codes.christmasCode || "").trim().toUpperCase();
+  const welcomeCode = String(codes.welcomeCode || "").trim();
+  if (christmasCode && christmasCode !== CHRISTMAS_CODE) {
+    throw new Error("Enter a valid Christmas code.");
   }
-
-  const form = buildStripeForm(items, config);
-  const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+  if (welcomeCode && !/^[a-z0-9-]{1,50}$/i.test(welcomeCode)) {
+    throw new Error("Enter a valid 15% newsletter welcome code.");
+  }
+  const pricing = christmasCode ? christmasPricing(items, Boolean(welcomeCode)) : null;
+  const welcomePromotion = welcomeCode ? await getWelcomePromotion(welcomeCode, config) : null;
+  const form = buildStripeForm(items, config, pricing, welcomePromotion);
+  const session = await stripeRequest("/v1/checkout/sessions", config, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.stripeSecretKey}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form.toString(),
   });
-
-  const data = await stripeResponse.json();
-  if (!stripeResponse.ok) {
-    throw new Error(data?.error?.message || "Stripe Checkout session creation failed.");
+  if (pricing && session.amount_subtotal - session.total_details?.amount_discount !== pricing.expectedTotal) {
+    throw new Error("The discounts could not be applied to this cart. Please contact us for help.");
   }
-
-  return data;
+  return session;
 }
 
 function verifyStripeSignature(rawBody, signatureHeader, webhookSecret) {

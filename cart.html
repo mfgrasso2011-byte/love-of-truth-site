@@ -91,8 +91,17 @@
                 <p>Hardcover and paperback orders include the ebook at no extra cost.</p>
               </div>
               <p class="cart-summary-note">Sales tax will be calculated in Stripe Checkout.</p>
-              <button class="button button-gold cart-checkout-button" type="button" data-checkout-button>Checkout</button>
-              <p class="cart-feedback" data-cart-feedback></p>
+              <form data-checkout-form>
+                <details class="cart-promotion">
+                  <summary>Have a Christmas code?</summary>
+                  <label for="christmas-code">Christmas code</label>
+                  <input id="christmas-code" name="christmasCode" type="text" maxlength="50" autocomplete="off" />
+                  <label for="welcome-code">Newsletter welcome code (optional)</label>
+                  <input id="welcome-code" name="welcomeCode" type="text" maxlength="50" autocomplete="off" />
+                </details>
+                <button class="button button-gold cart-checkout-button" type="submit" data-checkout-button>Checkout</button>
+                <p class="cart-feedback" data-cart-feedback role="status"></p>
+              </form>
             </aside>
           </div>
 

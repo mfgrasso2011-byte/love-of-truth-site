@@ -2,8 +2,9 @@ const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { URL, URLSearchParams } = require("url");
+const { URL } = require("url");
 const { getYouTubeFeed } = require("./youtube-feed");
+const { createCheckoutSession, getConfig, validateItems } = require("./netlify/functions/_lib");
 
 const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
@@ -18,23 +19,6 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".webp": "image/webp",
-};
-
-const BOOKS = {
-  "sailing-to-chayah": {
-    name: "Sailing to Chayah: A Desperate Journey",
-    formats: {
-      Hardcover: { amount: 2299, requiresShipping: true, taxCode: "txcd_99999999" },
-      Paperback: { amount: 1599, requiresShipping: true, taxCode: "txcd_99999999" },
-      EBook: { amount: 499, requiresShipping: false, taxCode: "txcd_10302000" },
-    },
-  },
-  "his-kingdom": {
-    name: "His Kingdom Shall Never End",
-    formats: {
-      Paperback: { amount: 3200, requiresShipping: true, taxCode: "txcd_99999999" },
-    },
-  },
 };
 
 function readEnvFile() {
@@ -67,11 +51,6 @@ const ORDER_FROM_EMAIL = process.env.ORDER_FROM_EMAIL || "";
 const ADMIN_NOTIFY_EMAIL = process.env.ADMIN_NOTIFY_EMAIL || "";
 const BOOKFUNNEL_EBOOK_URL = process.env.BOOKFUNNEL_EBOOK_URL || "";
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL || "";
-const ENABLE_STRIPE_TAX = String(process.env.ENABLE_STRIPE_TAX || "true") === "true";
-const SHIPPING_COUNTRIES = (process.env.SHIPPING_COUNTRIES || "US")
-  .split(",")
-  .map((code) => code.trim().toUpperCase())
-  .filter(Boolean);
 
 function json(res, statusCode, payload) {
   res.writeHead(statusCode, {
@@ -348,127 +327,6 @@ function collectBody(req) {
   });
 }
 
-function validateItems(items) {
-  if (!Array.isArray(items) || items.length === 0) {
-    throw new Error("Cart is empty.");
-  }
-
-  return items.map((item) => {
-    const book = BOOKS[item.productId];
-    if (!book) {
-      throw new Error("Invalid product.");
-    }
-
-    const format = book.formats[item.format];
-    if (!format) {
-      throw new Error("Invalid format.");
-    }
-
-    const quantity = Math.max(1, Math.min(99, Number(item.quantity || 1)));
-    return {
-      quantity,
-      requiresShipping: format.requiresShipping,
-      name: `${book.name} (${item.format})`,
-      taxCode: format.taxCode,
-      unitAmount: format.amount,
-    };
-  });
-}
-
-function buildFulfillmentSummary(items) {
-  const hasPhysical = items.some((item) => item.requiresShipping);
-  const hasStandaloneEbook = items.some((item) => item.name.endsWith("(EBook)"));
-  const ebookDeliveryQuantity = hasPhysical || hasStandaloneEbook ? 1 : 0;
-  const ebookDeliverySource = hasPhysical
-    ? hasStandaloneEbook
-      ? "bundle_and_ebook"
-      : "bundle"
-    : hasStandaloneEbook
-      ? "ebook"
-      : "none";
-
-  return {
-    ebookDeliveryQuantity,
-    ebookDeliverySource,
-  };
-}
-
-function buildStripeForm(items) {
-  const params = new URLSearchParams();
-  params.set("mode", "payment");
-  params.set("success_url", `${DOMAIN}/success.html?session_id={CHECKOUT_SESSION_ID}`);
-  params.set("cancel_url", `${DOMAIN}/cancel.html`);
-
-  const fulfillment = buildFulfillmentSummary(items);
-  params.set("metadata[ebook_delivery_quantity]", String(fulfillment.ebookDeliveryQuantity));
-  params.set("metadata[ebook_delivery_source]", fulfillment.ebookDeliverySource);
-  params.set("metadata[ebook_delivery_title]", "Sailing to Chayah: A Desperate Journey");
-  params.set("metadata[ebook_delivery_format]", "EBook");
-  params.set(
-    "metadata[order_items]",
-    items.map((item) => `${item.quantity} × ${item.name}`).join("; ")
-  );
-
-  if (ENABLE_STRIPE_TAX) {
-    params.set("automatic_tax[enabled]", "true");
-    params.set("billing_address_collection", "required");
-  }
-
-  const needsShipping = items.some((item) => item.requiresShipping);
-  if (needsShipping) {
-    SHIPPING_COUNTRIES.forEach((country, index) => {
-      params.set(`shipping_address_collection[allowed_countries][${index}]`, country);
-    });
-
-    params.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-    params.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", "0");
-    params.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd");
-    params.set("shipping_options[0][shipping_rate_data][display_name]", "Free shipping");
-
-    if (ENABLE_STRIPE_TAX) {
-      params.set("shipping_options[0][shipping_rate_data][tax_behavior]", "exclusive");
-      params.set("shipping_options[0][shipping_rate_data][tax_code]", "txcd_92010001");
-    }
-  }
-
-  items.forEach((item, index) => {
-    params.set(`line_items[${index}][quantity]`, String(item.quantity));
-    params.set(`line_items[${index}][price_data][currency]`, "usd");
-    params.set(`line_items[${index}][price_data][unit_amount]`, String(item.unitAmount));
-    if (ENABLE_STRIPE_TAX) {
-      params.set(`line_items[${index}][price_data][tax_behavior]`, "exclusive");
-      params.set(`line_items[${index}][price_data][product_data][tax_code]`, item.taxCode);
-    }
-    params.set(`line_items[${index}][price_data][product_data][name]`, item.name);
-  });
-
-  return params;
-}
-
-async function createCheckoutSession(items) {
-  if (!STRIPE_SECRET_KEY) {
-    throw new Error("Missing STRIPE_SECRET_KEY on the server.");
-  }
-
-  const form = buildStripeForm(items);
-  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: form.toString(),
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    const message = data?.error?.message || "Stripe Checkout session creation failed.";
-    throw new Error(message);
-  }
-
-  return data;
-}
-
 async function stripeRequest(pathname, init = {}) {
   if (!STRIPE_SECRET_KEY) {
     throw new Error("Missing STRIPE_SECRET_KEY on the server.");
@@ -520,7 +378,8 @@ const server = http.createServer(async (req, res) => {
       const body = await collectBody(req);
       const parsed = JSON.parse(body || "{}");
       const items = validateItems(parsed.items);
-      const session = await createCheckoutSession(items);
+      const config = { ...getConfig(), domain: DOMAIN, allowPromotionCodes: false };
+      const session = await createCheckoutSession(items, config, parsed);
       return json(res, 200, { url: session.url, id: session.id });
     } catch (error) {
       return json(res, 400, { error: error.message });
