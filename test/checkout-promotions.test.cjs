@@ -16,14 +16,15 @@ test("checkout discounts apply to original eligible prices", async (t) => {
   let form;
   let checkoutRequests = 0;
   let promotionRestricted = false;
+  let welcomeOffer = true;
   t.mock.method(global, "fetch", async (url, options) => {
     const request = new URL(url);
     if (request.pathname === "/v1/promotion_codes") {
-      assert.equal(request.searchParams.get("code"), "WELCOME-TEST");
+      assert.ok(["WELCOME-TEST", "GENERAL-TEST"].includes(request.searchParams.get("code")));
       return Response.json({ data: [{
         id: "promo_test",
         promotion: { coupon: "coupon_test" },
-        restrictions: { first_time_transaction: true },
+        restrictions: { first_time_transaction: welcomeOffer },
       }] });
     }
     if (request.pathname === "/v1/coupons/coupon_test") {
@@ -58,8 +59,8 @@ test("checkout discounts apply to original eligible prices", async (t) => {
     httpMethod: "POST",
     body: JSON.stringify({ items, ...codes }),
   });
-  const christmas = { christmasCode: " chayahchristmas25 " };
-  const both = { ...christmas, welcomeCode: "WELCOME-TEST" };
+  const christmas = { promoCodes: " chayahchristmas25 " };
+  const both = { promoCodes: "WELCOME-TEST chayahchristmas25" };
 
   const noCode = await submit([chayah]);
   assert.equal(noCode.statusCode, 200, noCode.body);
@@ -87,5 +88,12 @@ test("checkout discounts apply to original eligible prices", async (t) => {
   assert.equal((await submit([chayah], both)).statusCode, 400);
   assert.equal((await submit([otherBook], christmas)).statusCode, 400);
   assert.equal((await submit([chayah], { christmasCode: "wrong" })).statusCode, 400);
-  assert.equal(checkoutRequests, 4);
+  assert.equal((await submit([chayah], { promoCodes: "WELCOME-TEST GENERAL-TEST" })).statusCode, 400);
+  assert.equal((await submit([chayah], { promoCodes: "CHAYAHCHRISTMAS25 CHAYAHCHRISTMAS25" })).statusCode, 400);
+
+  welcomeOffer = false;
+  assert.equal((await submit([chayah], { promoCodes: "GENERAL-TEST" })).statusCode, 200);
+  assert.equal(form.get("discounts[0][promotion_code]"), "promo_test");
+  assert.equal((await submit([chayah], { christmasCode: "CHAYAHCHRISTMAS25" })).statusCode, 200);
+  assert.equal(checkoutRequests, 6);
 });

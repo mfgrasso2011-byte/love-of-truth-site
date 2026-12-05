@@ -134,12 +134,17 @@ function buildFulfillmentSummary(items) {
   };
 }
 
-async function getWelcomePromotion(code, config) {
+async function getStripePromotion(code, config, requiresWelcomeOffer) {
   const query = new URLSearchParams({ code, active: "true" });
   const { data } = await stripeRequest(`/v1/promotion_codes?${query}`, config);
   const promotion = data.find((entry) =>
-    !entry.customer && !entry.customer_account && entry.restrictions?.first_time_transaction
+    !entry.customer && !entry.customer_account &&
+    (!requiresWelcomeOffer || entry.restrictions?.first_time_transaction)
   );
+  if (!requiresWelcomeOffer) {
+    if (promotion) return promotion.id;
+    throw new Error("Enter a valid promo code.");
+  }
   const coupon = promotion?.promotion?.coupon || promotion?.coupon;
   const couponId = typeof coupon === "string" ? coupon : coupon?.id;
   if (couponId) {
@@ -184,7 +189,7 @@ function christmasPricing(items, hasWelcomeCode) {
   return { prices, expectedTotal };
 }
 
-function buildStripeForm(items, config, pricing, welcomePromotion) {
+function buildStripeForm(items, config, pricing, promotionId) {
   const params = new URLSearchParams();
   params.set("mode", "payment");
   params.set("success_url", `${config.domain}/success.html?session_id={CHECKOUT_SESSION_ID}`);
@@ -192,14 +197,14 @@ function buildStripeForm(items, config, pricing, welcomePromotion) {
   // Required for Stripe's first-time-customer promotion-code restriction to work
   // with one-time Checkout payments.
   params.set("customer_creation", "always");
-  if (welcomePromotion) {
-    params.set("discounts[0][promotion_code]", welcomePromotion);
+  if (promotionId) {
+    params.set("discounts[0][promotion_code]", promotionId);
   } else if (!pricing && config.allowPromotionCodes !== false) {
     params.set("allow_promotion_codes", "true");
   }
   if (pricing) {
     params.set("metadata[christmas_code]", CHRISTMAS_CODE);
-    params.set("custom_text[submit][message]", welcomePromotion
+    params.set("custom_text[submit][message]", promotionId
       ? "Christmas and newsletter discounts are based on the original prices. Sailing to Chayah is 40% off before tax."
       : "The Christmas discount is included in the displayed prices for Sailing to Chayah.");
   }
@@ -255,17 +260,27 @@ function buildStripeForm(items, config, pricing, welcomePromotion) {
 }
 
 async function createCheckoutSession(items, config, codes = {}) {
-  const christmasCode = String(codes.christmasCode || "").trim().toUpperCase();
-  const welcomeCode = String(codes.welcomeCode || "").trim();
-  if (christmasCode && christmasCode !== CHRISTMAS_CODE) {
-    throw new Error("Enter a valid Christmas code.");
+  // Keep accepting the previous cart payload while older tabs are open.
+  const legacyChristmasCode = String(codes.christmasCode || "").trim().toUpperCase();
+  if (legacyChristmasCode && legacyChristmasCode !== CHRISTMAS_CODE) {
+    throw new Error("Enter a valid promo code.");
   }
-  if (welcomeCode && !/^[a-z0-9-]{1,50}$/i.test(welcomeCode)) {
-    throw new Error("Enter a valid 15% newsletter welcome code.");
+  const enteredCodes = String(codes.promoCodes ?? [legacyChristmasCode, codes.welcomeCode].join(" "))
+    .split(/[\s,]+/).filter(Boolean);
+  if (enteredCodes.some((code) => !/^[a-z0-9-]{1,50}$/i.test(code))) {
+    throw new Error("Enter a valid promo code.");
   }
-  const pricing = christmasCode ? christmasPricing(items, Boolean(welcomeCode)) : null;
-  const welcomePromotion = welcomeCode ? await getWelcomePromotion(welcomeCode, config) : null;
-  const form = buildStripeForm(items, config, pricing, welcomePromotion);
+  const stripeCodes = enteredCodes.filter((code) => code.toUpperCase() !== CHRISTMAS_CODE);
+  const hasChristmasCode = stripeCodes.length < enteredCodes.length;
+  if (enteredCodes.length > 2 || stripeCodes.length > 1 ||
+      enteredCodes.length - stripeCodes.length > 1) {
+    throw new Error("This combination of promo codes can’t be applied.");
+  }
+
+  const [stripeCode] = stripeCodes;
+  const pricing = hasChristmasCode ? christmasPricing(items, Boolean(stripeCode)) : null;
+  const promotionId = stripeCode ? await getStripePromotion(stripeCode, config, hasChristmasCode) : null;
+  const form = buildStripeForm(items, config, pricing, promotionId);
   const session = await stripeRequest("/v1/checkout/sessions", config, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },

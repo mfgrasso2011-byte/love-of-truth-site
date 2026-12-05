@@ -93,11 +93,10 @@
               <p class="cart-summary-note">Sales tax will be calculated in Stripe Checkout.</p>
               <form data-checkout-form>
                 <details class="cart-promotion">
-                  <summary>Have a Christmas code?</summary>
-                  <label for="christmas-code">Christmas code</label>
-                  <input id="christmas-code" name="christmasCode" type="text" maxlength="50" autocomplete="off" />
-                  <label for="welcome-code">Newsletter welcome code (optional)</label>
-                  <input id="welcome-code" name="welcomeCode" type="text" maxlength="50" autocomplete="off" />
+                  <summary>Enter a promo code</summary>
+                  <input name="promoCodes" type="text" maxlength="110" autocomplete="off"
+                    autocapitalize="off" spellcheck="false" aria-label="Promo code" aria-describedby="promo-code-hint" />
+                  <p class="cart-summary-note" id="promo-code-hint">Using two codes? Separate them with a space.</p>
                 </details>
                 <button class="button button-gold cart-checkout-button" type="submit" data-checkout-button>Checkout</button>
                 <p class="cart-feedback" data-cart-feedback role="status"></p>

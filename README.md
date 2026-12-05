@@ -12,10 +12,10 @@ display its promotion-code field automatically.
 
 ## Christmas offer
 
-Customers enter `CHAYAHCHRISTMAS25` in the cart before opening Stripe Checkout.
+Customers enter `CHAYAHCHRISTMAS25` in the cart’s promo-code field before opening Stripe Checkout.
 It takes 25% off the original prices of *Sailing to Chayah: A Desperate Journey*
 in any format sold through this cart. Customers who also received the newsletter
-welcome code can enter it in the same section. Both discounts use original
+welcome code can enter both in the same field, separated by a space. Both discounts use original
 merchandise prices, so the book gets 40% off before tax.
 
 The welcome code must be an active, storewide 15% Stripe promotion code for

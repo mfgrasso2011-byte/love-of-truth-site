@@ -329,7 +329,7 @@ async function beginCheckout(event) {
     return;
   }
 
-  const codes = new FormData(checkoutForm);
+  const promoCodes = new FormData(checkoutForm).get("promoCodes");
   checkoutButton.disabled = true;
   if (cartFeedback) cartFeedback.textContent = "Redirecting to secure checkout...";
 
@@ -337,11 +337,7 @@ async function beginCheckout(event) {
     const response = await fetch("/api/create-checkout-session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: cart,
-        christmasCode: codes.get("christmasCode"),
-        welcomeCode: codes.get("welcomeCode"),
-      }),
+      body: JSON.stringify({ items: cart, promoCodes }),
     });
     const data = await response.json();
     if (!response.ok) {

@@ -1955,13 +1955,9 @@ select {
   cursor: pointer;
 }
 
-.cart-promotion label {
-  display: block;
-  margin-top: 10px;
-}
-
 .cart-promotion input {
   width: 100%;
+  margin-top: 10px;
   padding: 8px;
   font: inherit;
 }
