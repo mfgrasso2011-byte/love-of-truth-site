@@ -166,10 +166,10 @@ function christmasPricing(items, hasWelcomeCode) {
   );
   if (!eligibleTotal) throw new Error("The Christmas code applies to Sailing to Chayah.");
 
-  const christmasDiscount = Math.round(eligibleTotal * CHRISTMAS_PERCENT / 100);
   const welcomePercent = hasWelcomeCode ? WELCOME_PERCENT : 0;
-  const welcomeDiscount = Math.round(originalTotal * welcomePercent / 100);
-  const expectedTotal = originalTotal - christmasDiscount - welcomeDiscount;
+  const expectedTotal = Math.round(
+    (originalTotal * (100 - welcomePercent) - eligibleTotal * CHRISTMAS_PERCENT) / 100
+  );
   // Stripe applies the welcome coupon to the prices sent to Checkout. Solve
   // for the subtotal that lets Stripe apply it and still reach the amount
   // calculated with both percentages based on the original prices.
@@ -177,16 +177,21 @@ function christmasPricing(items, hasWelcomeCode) {
   const adjustment = originalTotal - stripeSubtotal;
   let eligibleSoFar = 0;
   let adjustmentSoFar = 0;
-  const prices = items.map((item) => {
-    if (item.productId !== CHAYAH_PRODUCT) return String(item.unitAmount);
+  const lineItems = items.flatMap((item) => {
+    if (item.productId !== CHAYAH_PRODUCT) return [item];
     eligibleSoFar += item.unitAmount * item.quantity;
     const nextAdjustment = Math.round(adjustment * eligibleSoFar / eligibleTotal);
     const lineTotal = item.unitAmount * item.quantity - (nextAdjustment - adjustmentSoFar);
     adjustmentSoFar = nextAdjustment;
-    // Stripe rounds fractional cents after multiplying by the quantity.
-    return (lineTotal / item.quantity).toFixed(12);
+    // Stripe Checkout requires whole cents per unit. Distribute any extra
+    // cents across copies so the rounded total and original quantity match.
+    const unitAmount = Math.floor(lineTotal / item.quantity);
+    const remainder = lineTotal % item.quantity;
+    const lines = [{ ...item, quantity: item.quantity - remainder, unitAmount }];
+    if (remainder) lines.push({ ...item, quantity: remainder, unitAmount: unitAmount + 1 });
+    return lines;
   });
-  return { prices, expectedTotal };
+  return { lineItems, expectedTotal };
 }
 
 function buildStripeForm(items, config, pricing, promotionId) {
@@ -241,14 +246,11 @@ function buildStripeForm(items, config, pricing, promotionId) {
     }
   }
 
-  items.forEach((item, index) => {
+  const lineItems = pricing?.lineItems || items;
+  lineItems.forEach((item, index) => {
     params.set(`line_items[${index}][quantity]`, String(item.quantity));
     params.set(`line_items[${index}][price_data][currency]`, "usd");
-    if (pricing && item.productId === CHAYAH_PRODUCT) {
-      params.set(`line_items[${index}][price_data][unit_amount_decimal]`, pricing.prices[index]);
-    } else {
-      params.set(`line_items[${index}][price_data][unit_amount]`, String(item.unitAmount));
-    }
+    params.set(`line_items[${index}][price_data][unit_amount]`, String(item.unitAmount));
     if (config.enableStripeTax) {
       params.set(`line_items[${index}][price_data][tax_behavior]`, "exclusive");
       params.set(`line_items[${index}][price_data][product_data][tax_code]`, item.taxCode);

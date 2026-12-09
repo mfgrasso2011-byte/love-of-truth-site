@@ -14,6 +14,7 @@ test("checkout discounts apply to original eligible prices", async (t) => {
   });
 
   let form;
+  let subtotal;
   let checkoutRequests = 0;
   let promotionRestricted = false;
   let welcomeOffer = true;
@@ -38,12 +39,13 @@ test("checkout discounts apply to original eligible prices", async (t) => {
     assert.equal(request.pathname, "/v1/checkout/sessions");
     checkoutRequests += 1;
     form = new URLSearchParams(options.body);
-    let subtotal = 0;
+    subtotal = 0;
     for (let index = 0; form.has(`line_items[${index}][quantity]`); index += 1) {
       const key = `line_items[${index}]`;
-      const price = form.get(`${key}[price_data][unit_amount_decimal]`) ??
-        form.get(`${key}[price_data][unit_amount]`);
-      subtotal += Math.round(Number(price) * Number(form.get(`${key}[quantity]`)));
+      assert.equal(form.has(`${key}[price_data][unit_amount_decimal]`), false);
+      const price = form.get(`${key}[price_data][unit_amount]`);
+      assert.match(price, /^\d+$/);
+      subtotal += Number(price) * Number(form.get(`${key}[quantity]`));
     }
     const promo = form.get("discounts[0][promotion_code]");
     if (promo) assert.equal(promo, "promo_test");
@@ -67,21 +69,32 @@ test("checkout discounts apply to original eligible prices", async (t) => {
   assert.equal(form.get("allow_promotion_codes"), "true");
   assert.equal(form.get("line_items[0][price_data][unit_amount]"), "2299");
   assert.equal((await submit([chayah, otherBook], christmas)).statusCode, 200);
-  assert.equal(Number(form.get("line_items[0][price_data][unit_amount_decimal]")), 1724);
+  assert.equal(Number(form.get("line_items[0][price_data][unit_amount]")), 1724);
   assert.equal(form.get("line_items[1][price_data][unit_amount]"), "3200");
   assert.equal(form.has("allow_promotion_codes"), false);
 
   assert.equal((await submit([chayah], both)).statusCode, 200);
-  const adjusted = Number(form.get("line_items[0][price_data][unit_amount_decimal]"));
-  assert.equal(adjusted - Math.round(adjusted * 0.15), 1379);
+  assert.equal(subtotal - Math.round(subtotal * 0.15), 1379);
   assert.equal(form.has("allow_promotion_codes"), false);
 
   const twoHardcovers = { ...chayah, quantity: 2 };
+  const roundedOrder = await submit([twoHardcovers], christmas);
+  assert.equal(roundedOrder.statusCode, 200, roundedOrder.body);
+  assert.equal(subtotal, 3449);
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "1724");
+  assert.equal(form.get("line_items[1][price_data][unit_amount]"), "1725");
+  assert.equal(form.get("line_items[0][quantity]"), "1");
+  assert.equal(form.get("line_items[1][quantity]"), "1");
+  assert.match(form.get("metadata[order_items]"), /^2 × /);
+
+  const threePaperbacks = { ...chayah, format: "Paperback", quantity: 3 };
+  const paperbackOrder = await submit([threePaperbacks], christmas);
+  assert.equal(paperbackOrder.statusCode, 200, paperbackOrder.body);
+  assert.equal(subtotal, 3598);
+
   const ebook = { ...chayah, format: "EBook", quantity: 3 };
   assert.equal((await submit([twoHardcovers, ebook, otherBook], both)).statusCode, 200);
-  const gross = Math.round(2 * Number(form.get("line_items[0][price_data][unit_amount_decimal]"))) +
-    Math.round(3 * Number(form.get("line_items[1][price_data][unit_amount_decimal]"))) + 3200;
-  assert.equal(gross - Math.round(gross * 0.15), 6377);
+  assert.equal(subtotal - Math.round(subtotal * 0.15), 6377);
   assert.equal(form.get("metadata[ebook_delivery_quantity]"), "1");
 
   promotionRestricted = true;
@@ -95,5 +108,5 @@ test("checkout discounts apply to original eligible prices", async (t) => {
   assert.equal((await submit([chayah], { promoCodes: "GENERAL-TEST" })).statusCode, 200);
   assert.equal(form.get("discounts[0][promotion_code]"), "promo_test");
   assert.equal((await submit([chayah], { christmasCode: "CHAYAHCHRISTMAS25" })).statusCode, 200);
-  assert.equal(checkoutRequests, 6);
+  assert.equal(checkoutRequests, 8);
 });

@@ -23,6 +23,11 @@ first-time buyers, as in the existing welcome-email setup. Stripe still applies
 that promotion and enforces its redemption restrictions. The Stripe key used by
 the checkout function must be able to read promotion codes and coupons.
 
+For checkout discount changes, calculate percentages from the original prices
+in cents and round the payable merchandise total to the nearest cent. Send
+Stripe only integer cent amounts per unit. Run `npm test` to check single-code
+and stacked discounts, including carts with multiple copies and mixed books.
+
 ## Sermon archive and CMS
 
 `sermons.html` contains the local sermon archive. The catalog currently lives in
