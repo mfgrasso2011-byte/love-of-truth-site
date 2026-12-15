@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Son Who Gave It All</title>
+    <meta name="description" content="The Son Who Gave It All, a Prodigal Son story for children by Michael F. Grasso.">
+    <title>The Son Who Gave It All | Love of Truth</title>
     <link rel="icon" type="image/png" href="References/Full%20logo%20no%20text,%20transparent.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,6 +13,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="assets/the-son-who-gave-it-all/page.css" />
   </head>
   <body>
     <header class="site-header">
@@ -48,35 +50,46 @@
       </div>
     </header>
 
-    <main class="product-page">
-      <section class="product-hero">
-        <div class="container">
-          <div class="product-grid">
-            <div class="product-image-frame">
-              <div class="product-placeholder-cover book-cover-placeholder book-cover-children" role="img" aria-label="The Son Who Gave It All, coming soon">
-                <div class="book-placeholder-title-group">
-                  <strong>The Son Who<br />Gave It All</strong>
-                  <span class="book-placeholder-subtitle">A Prodigal Son Story</span>
-                </div>
-                <span class="book-placeholder-status">Coming Soon</span>
-              </div>
-            </div>
-            <div class="product-copy">
-              <h1 class="product-title">The Son Who Gave It All</h1>
-              <p class="product-subtitle">A Prodigal Son Story</p>
-              <p class="product-status">Expected publication: early 2027</p>
-              <p class="product-summary">
-                The Prodigal Son is one of the most powerful stories in Scripture,
-                highlighting God’s amazing grace. In <em>The Son Who Gave It All</em>, the
-                prodigal son’s disobedience is set in its gospel context in a way that is
-                accessible and memorable for children.
-              </p>
-            </div>
+    <main class="son-book-page">
+      <section class="hero" aria-labelledby="book-title">
+        <div class="hero-scenes" aria-hidden="true">
+          <video id="reunion" muted loop playsinline preload="none" poster="assets/the-son-who-gave-it-all/reunion-medium-still.jpg" data-src="assets/the-son-who-gave-it-all/reunion-medium.mp4"></video>
+        </div>
+        <div class="hero-content">
+          <div class="book-copy">
+            <p class="publication">Expected publication · Summer 2027</p>
+            <h1 id="book-title">The Son Who Gave It All</h1>
+            <p class="subtitle">A Prodigal Son Story</p>
+            <p class="summary">The Prodigal Son is one of the most powerful stories in Scripture, highlighting God’s amazing grace. In <em>The Son Who Gave It All</em>, the prodigal son’s disobedience is set in its gospel context in a way that is accessible and memorable for children.</p>
+            <a class="campaign-link" href="https://www.kickstarter.com/projects/loveoftruthpress/the-son-who-gave-it-all">View on Kickstarter</a>
           </div>
+          <img class="cover" src="assets/the-son-who-gave-it-all/front-cover-print-ready.webp" alt="Front cover of The Son Who Gave It All, by Michael F. Grasso and illustrated by Farheen Fatima" width="1000" height="1000">
+        </div>
+      </section>
+      <section class="read-aloud" aria-labelledby="read-aloud-title">
+        <h2 id="read-aloud-title">Experience the Story</h2>
+        <div class="read-aloud-placeholder">
+          <p>Video coming soon</p>
         </div>
       </section>
     </main>
 
     <script src="script.js"></script>
+    <script>
+      const reunion = document.querySelector("#reunion");
+      const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+
+      function playBackground() {
+        if (!reunion.hasAttribute("src")) reunion.src = reunion.dataset.src;
+        reunion.play().catch(() => {});
+      }
+
+      motionPreference.addEventListener("change", ({ matches }) => {
+        if (matches) reunion.pause();
+        else playBackground();
+      });
+
+      if (!motionPreference.matches) playBackground();
+    </script>
   </body>
 </html>

@@ -2115,6 +2115,11 @@ select {
   box-shadow: 0 28px 52px rgba(56, 26, 14, 0.44), 0 9px 18px rgba(56, 26, 14, 0.24);
 }
 
+.book-cover-square {
+  aspect-ratio: 1;
+  height: auto;
+}
+
 .book-cover-placeholder {
   position: relative;
   display: flex;
