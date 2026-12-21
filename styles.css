@@ -363,16 +363,59 @@ select {
     0 10px 20px rgba(46, 21, 8, 0.16);
 }
 
-.slide-sailing {
+.slide-book {
   color: #fffaf1;
   filter: none;
+}
+
+.slide-sailing {
   background:
     radial-gradient(circle at 18% 42%, rgba(215, 160, 88, 0.14), transparent 28%),
     radial-gradient(circle at 82% 18%, rgba(177, 80, 84, 0.18), transparent 30%),
     linear-gradient(120deg, #35131a, #6f2730 54%, #431720);
 }
 
-.sailing-slide-inner {
+.slide-son-book {
+  position: relative;
+  background:
+    radial-gradient(circle at 24% 44%, rgba(219, 172, 103, 0.22), transparent 36%),
+    linear-gradient(120deg, #20281b, #3b4630 54%, #273021);
+}
+
+.son-slide-inner {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 2.7fr) minmax(245px, 1fr);
+  gap: clamp(22px, 3vw, 46px);
+  align-items: center;
+  padding: 42px 0 88px;
+}
+
+.son-slide-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1152 / 512;
+  object-fit: contain;
+  background: #241d12;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+.slide-son-book h2 {
+  font-size: clamp(2.15rem, 4.2vw, 4.35rem);
+}
+
+@media (max-width: 900px) {
+  .son-slide-inner {
+    width: var(--container);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    max-width: 800px;
+    padding: 22px 0 74px;
+  }
+}
+
+.book-slide-inner {
   display: grid;
   grid-template-columns: minmax(230px, 0.72fr) minmax(0, 1.28fr);
   gap: clamp(42px, 7vw, 114px);
@@ -380,24 +423,24 @@ select {
   padding: 54px clamp(8px, 2vw, 28px) 96px;
 }
 
-.sailing-slide-cover-wrap {
+.book-slide-cover-wrap {
   display: flex;
   justify-content: center;
 }
 
-.sailing-slide-cover {
+.book-slide-cover {
   display: block;
   width: min(100%, 330px);
   box-shadow: 0 26px 48px rgba(0, 0, 0, 0.42), 0 8px 18px rgba(0, 0, 0, 0.26);
 }
 
-.sailing-slide-copy {
+.book-slide-copy {
   position: relative;
   z-index: 1;
   max-width: 690px;
 }
 
-.sailing-slide-kicker {
+.book-slide-kicker {
   margin: 0 0 16px;
   color: #e7c77d;
   font-family: "Work Sans", sans-serif;
@@ -407,7 +450,7 @@ select {
   text-transform: uppercase;
 }
 
-.slide-sailing h2 {
+.slide-book h2 {
   margin: 0;
   color: #fffaf1;
   font-size: clamp(3.1rem, 5.5vw, 5.9rem);
@@ -416,23 +459,23 @@ select {
   letter-spacing: -0.025em;
 }
 
-.sailing-line {
+.book-slide-line {
   display: block;
   padding-bottom: 0.1em;
   overflow: hidden;
 }
 
-.sailing-line > span {
+.book-slide-line > span {
   display: block;
   opacity: 0;
   transform: translateY(115%);
 }
 
-.slide-sailing.is-active .sailing-line > span {
+.slide-book.is-active .book-slide-line > span {
   animation: preaching-line-reveal 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) both;
 }
 
-.sailing-slide-subtitle {
+.book-slide-subtitle {
   margin: 18px 0 0;
   color: #e7c77d;
   font-family: "Cormorant Garamond", Georgia, serif;
@@ -440,7 +483,7 @@ select {
   font-style: italic;
 }
 
-.sailing-slide-description {
+.book-slide-description {
   max-width: 41ch;
   margin: 14px 0 0;
   color: rgba(255, 250, 241, 0.88);
@@ -450,7 +493,7 @@ select {
   transform: translateY(14px);
 }
 
-.sailing-slide-action {
+.book-slide-action {
   margin-top: 26px;
   border-color: rgba(231, 199, 125, 0.72);
   color: #fffaf1;
@@ -459,16 +502,16 @@ select {
   transform: translateY(14px);
 }
 
-.slide-sailing.is-active .sailing-slide-description {
+.slide-book.is-active .book-slide-description {
   animation: preaching-action-reveal 560ms ease 580ms both;
 }
 
-.slide-sailing.is-active .sailing-slide-action {
+.slide-book.is-active .book-slide-action {
   animation: preaching-action-reveal 560ms ease 700ms both;
 }
 
-.sailing-slide-action:hover,
-.sailing-slide-action:focus-visible {
+.book-slide-action:hover,
+.book-slide-action:focus-visible {
   color: #4c1820;
   background: #e7c77d;
 }
@@ -2488,17 +2531,17 @@ select {
 }
 
 @media (max-width: 960px) {
-  .slide-sailing {
+  .slide-book {
     --button-left-mobile: 71%;
     --button-bottom-mobile: 74px;
   }
 
-  .sailing-slide-inner {
+  .book-slide-inner {
     grid-template-columns: minmax(180px, 0.64fr) minmax(0, 1.36fr);
     gap: clamp(28px, 4vw, 48px);
   }
 
-  .slide-sailing h2 {
+  .slide-book h2 {
     font-size: clamp(2.6rem, 5vw, 4.4rem);
   }
 
@@ -2539,40 +2582,40 @@ select {
 }
 
 @media (max-width: 640px) {
-  .slide-sailing {
+  .slide-book {
     --button-left-mobile: 71%;
     --button-bottom-mobile: 58px;
   }
 
-  .sailing-slide-inner {
+  .book-slide-inner {
     grid-template-columns: minmax(116px, 0.62fr) minmax(0, 1.38fr);
     gap: 16px;
     padding: 38px 12px 64px;
   }
 
-  .sailing-slide-kicker {
+  .book-slide-kicker {
     margin-bottom: 9px;
     font-size: 0.57rem;
     letter-spacing: 0.12em;
   }
 
-  .slide-sailing h2 {
+  .slide-book h2 {
     font-size: clamp(1.72rem, 7.2vw, 2.35rem);
     line-height: 0.9;
   }
 
-  .sailing-slide-subtitle {
+  .book-slide-subtitle {
     margin-top: 10px;
     font-size: 1rem;
   }
 
-  .sailing-slide-description {
+  .book-slide-description {
     margin-top: 8px;
     font-size: 0.82rem;
     line-height: 1.4;
   }
 
-  .sailing-slide-action {
+  .book-slide-action {
     min-width: 0;
     min-height: 34px;
     margin-top: 14px;
@@ -2770,9 +2813,9 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .slide-preaching.is-active .preaching-line > span,
   .slide-preaching.is-active .preaching-slide-action,
-  .slide-sailing.is-active .sailing-line > span,
-  .slide-sailing.is-active .sailing-slide-description,
-  .slide-sailing.is-active .sailing-slide-action,
+  .slide-book.is-active .book-slide-line > span,
+  .slide-book.is-active .book-slide-description,
+  .slide-book.is-active .book-slide-action,
   .slide-his-kingdom.is-active .his-kingdom-line > span,
   .slide-his-kingdom.is-active .his-kingdom-slide-description,
   .slide-his-kingdom.is-active .his-kingdom-slide-action {
