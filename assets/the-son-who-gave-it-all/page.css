@@ -124,27 +124,13 @@
   letter-spacing: -0.035em;
 }
 
-.son-book-page .read-aloud-placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 10rem;
+.son-book-page .read-aloud-video {
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 9;
-  padding: 1rem;
-  background:
-    linear-gradient(#21140964, #211409ad),
-    #382419 url("read-aloud-poster.jpg") center / cover;
-  border: 1px solid #38241935;
+  background: #382419;
+  border: 0;
   border-radius: 5px;
-  color: #fffaf0;
-  text-align: center;
-}
-
-.son-book-page .read-aloud-placeholder p {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
-  background: #24170edc;
-  font: 500 1rem/1.4 system-ui, sans-serif;
 }
 
 @media (max-width: 45rem) {
