@@ -1,6 +1,32 @@
 {
   "sermons": [
     {
+      "scheduledStartTime": "2027-01-03T18:30:00.000Z",
+      "id": "sermon-ac34709cdfc0a5ff6762",
+      "airtableRecordId": "recrRfprworBXWj2g",
+      "title": "Isaiah 40:12–26: To Whom Will You Compare God?",
+      "book": "Isaiah",
+      "date": "2027-01-03",
+      "servicePeriod": "AM",
+      "description": "Isaiah 40:12–26 calls us to behold the incomparable God. He measures the waters, marks off the heavens, weighs the mountains, knows all things, and needs no counsel. Creation displays his immeasurable greatness, while nations, rulers, and every human power are nothing in comparison with him. If even the strongest princes wither before his breath, no idol fashioned by human hands can possibly be compared with the living God.\n\nThis vision of God’s glory exposes the folly of idolatry and calls us to worship him without reducing him to anything in creation. What we think about God shapes the whole of life, because we were made in his image and for his glory. Therefore, we should lift our eyes to the heavens, recognize that there is no one like God, and order our thoughts, worship, and lives around his incomparable greatness.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=dql51lCwArw",
+      "youtubeId": "dql51lCwArw"
+    },
+    {
+      "scheduledStartTime": "2027-01-04T01:00:00.000Z",
+      "id": "sermon-3456c4d7e9b66031480c",
+      "airtableRecordId": "rec5M8zzDNS48PiYp",
+      "title": "2 Samuel 12:15–31: Grace and Discipline",
+      "book": "2 Samuel",
+      "date": "2027-01-03",
+      "servicePeriod": "PM",
+      "description": "In 2 Samuel 12:15–31, David experiences the painful fulfillment of God’s discipline for his sin, even though the Lord has forgiven him. The death of David’s son displays both the seriousness of sin and God’s sovereign goodness, while David’s fasting, prayer, and worship teach us to seek God for mercy and to submit to his righteous purposes. Once the child dies, David recognizes the finality of death and worships rather than charging God with wrong.\n\nYet discipline is not rejection. In kindness, God gives David and Bathsheba another son, Solomon, showing that the Lord’s love and covenant faithfulness remain evident even amid judgment. David’s restoration stands in contrast to Saul’s refusal to repent. The passage therefore calls us to take sin seriously, turn from it honestly, and trust that God’s kindness—even in discipline—is meant to lead sinners to repentance rather than despair.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=_vF1uux9HSM",
+      "youtubeId": "_vF1uux9HSM"
+    },
+    {
       "scheduledStartTime": "2026-12-20T18:30:00.000Z",
       "id": "sermon-dd6dcd72f5aeeb596caa",
       "airtableRecordId": "recoRW6CUhaMfgZ1n",
