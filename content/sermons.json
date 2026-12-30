@@ -1,6 +1,19 @@
 {
   "sermons": [
     {
+      "scheduledStartTime": "2027-01-11T01:00:00.000Z",
+      "id": "sermon-3ed216f243ba1b5478b5",
+      "airtableRecordId": "recdz1B7l6NXRAnwm",
+      "title": "2 Samuel 13:1–22: Trouble in David's House",
+      "book": "2 Samuel",
+      "date": "2027-01-10",
+      "description": "In 2 Samuel 13:1–22, the trouble in David’s house reveals the devastating and far-reaching consequences of sin. Amnon’s lust leads to the violation of Tamar, whose suffering is compounded by shame and abandonment; Absalom responds with hatred, while David is angry yet fails to act. David’s earlier sins, including his polygamy and sexual sin with Bathsheba, have helped create a divided household and leave him unable to address sin rightly in his own family. The passage warns that sin we imagine to be private or harmless can wound those we love and bring destruction across generations.\n\nThis account calls us to take sin seriously, put it to death, and flee to Christ. Sin never delivers what it promises, but God uses even the painful exposure of sin to bring his people to repentance. We must plead with Christ for forgiveness and strength, remain watchful against temptation, and pursue him through prayer and worship, taking heed lest we fall.",
+      "audioUrl": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=oKnem24PHJ8",
+      "youtubeId": "oKnem24PHJ8",
+      "servicePeriod": "PM"
+    },
+    {
       "scheduledStartTime": "2027-01-03T18:30:00.000Z",
       "id": "sermon-ac34709cdfc0a5ff6762",
       "airtableRecordId": "recrRfprworBXWj2g",
